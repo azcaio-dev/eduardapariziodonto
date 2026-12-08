@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronLeft,
   ChevronRight, Heart, Menu, MessageCircle, ShieldCheck, Smile, Sparkles,
@@ -25,13 +25,30 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => {
+      const currentScrollY = Math.max(window.scrollY, 0);
+      const scrollingDown = currentScrollY > lastScrollY.current;
+
+      setScrolled(currentScrollY > 30);
+
+      // Mantém o header visível no topo e enquanto o menu mobile estiver aberto.
+      if (currentScrollY < 100 || menuOpen || !scrollingDown) {
+        setHeaderHidden(false);
+      } else {
+        setHeaderHidden(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [menuOpen]);
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -51,7 +68,7 @@ function App() {
 
   return (
     <>
-      <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`site-header ${scrolled ? 'scrolled' : ''} ${headerHidden && !menuOpen ? 'header-hidden' : ''}`}>
         <a className="brand" href="#inicio" onClick={closeMenu} aria-label="Dra. Eduarda Parizi - início">
           <img className="brand-logo" src="/logo.png" alt="Eduarda Parizi" />
         </a>

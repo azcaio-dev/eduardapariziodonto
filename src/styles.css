@@ -55,7 +55,13 @@ button {
   align-items:center;
   justify-content:space-between;
   color:#fff;
-  transition:background .3s,height .3s,box-shadow .3s;
+  transition:transform .35s ease,background .3s,height .3s,box-shadow .3s;
+  will-change:transform;
+}
+
+.site-header.header-hidden {
+  transform:translateY(-110%);
+  pointer-events:none;
 }
 
 .site-header.scrolled {
